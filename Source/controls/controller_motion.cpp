@@ -1,6 +1,7 @@
 #include "controls/controller_motion.h"
 
 #include <cmath>
+#include <cstdint>
 
 #ifdef USE_SDL3
 #include <SDL3/SDL_events.h>
@@ -282,6 +283,31 @@ AxisDirection GetLeftStickOrDpadDirection(bool usePadmapper)
 	} else if (isRightPressed) {
 		result.x = AxisDirectionX_RIGHT;
 	}
+
+#ifdef __wii__
+	// Keep a short diagonal latch so GameCube stick notches and D-pad rolls
+	// do not briefly drop one axis during a diagonal walk.
+	if (usePadmapper) {
+		constexpr uint32_t DiagonalLatchMs = 65;
+		static AxisDirection lastWalkDiagonal { AxisDirectionX_NONE, AxisDirectionY_NONE };
+		static uint32_t lastWalkDiagonalTime = 0;
+		const uint32_t now = SDL_GetTicks();
+		const bool isDiagonal = (result.x != AxisDirectionX_NONE && result.y != AxisDirectionY_NONE);
+		const bool isCardinal = ((result.x != AxisDirectionX_NONE) ^ (result.y != AxisDirectionY_NONE));
+		if (isDiagonal) {
+			lastWalkDiagonal = result;
+			lastWalkDiagonalTime = now;
+		} else if (isCardinal && (now - lastWalkDiagonalTime <= DiagonalLatchMs)) {
+			if (result.x != AxisDirectionX_NONE && lastWalkDiagonal.x == result.x) {
+				result.y = lastWalkDiagonal.y;
+			} else if (result.y != AxisDirectionY_NONE && lastWalkDiagonal.y == result.y) {
+				result.x = lastWalkDiagonal.x;
+			}
+		} else if (!isCardinal && !isDiagonal) {
+			lastWalkDiagonalTime = 0;
+		}
+	}
+#endif
 
 	return result;
 }

@@ -256,7 +256,11 @@ void LoadOptions()
 	}
 
 	ini->getUtf8Buf("Controller", "Mapping", options.Controller.szMapping, sizeof(options.Controller.szMapping));
+#ifdef __wii__
+	options.Controller.fDeadzone = ini->getFloat("Controller", "deadzone", 0.22F);
+#else
 	options.Controller.fDeadzone = ini->getFloat("Controller", "deadzone", 0.07F);
+#endif
 #ifdef __vita__
 	options.Controller.bRearTouch = ini->getBool("Controller", "Enable Rear Touchpad", true);
 #endif
