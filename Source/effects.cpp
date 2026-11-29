@@ -248,6 +248,7 @@ void sound_update()
 		return;
 	}
 
+	CleanFinishedDuplicateSounds();
 	StreamUpdate();
 }
 

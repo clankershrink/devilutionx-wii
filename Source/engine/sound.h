@@ -66,6 +66,7 @@ extern MIX_Mixer *CurrentMixer;
 extern _music_id sgnMusicTrack;
 
 void ClearDuplicateSounds();
+void CleanFinishedDuplicateSounds();
 void snd_play_snd(TSnd *pSnd, int lVolume, int lPan, int userVolume);
 std::unique_ptr<TSnd> sound_file_load(const char *path, bool stream = false);
 std::expected<std::unique_ptr<TSnd>, std::string> SoundFileLoadWithStatus(const char *path, bool stream = false);

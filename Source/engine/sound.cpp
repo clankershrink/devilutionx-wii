@@ -126,19 +126,10 @@ SoundSample *DuplicateSound(const SoundSample &sound)
 	if (duplicate->DuplicateFrom(sound) != 0)
 		return nullptr;
 	auto *result = duplicate.get();
-	decltype(duplicateSounds.begin()) it;
 	{
 		const std::lock_guard<SdlMutex> lock(*duplicateSoundsMutex);
 		duplicateSounds.push_back(std::move(duplicate));
-		it = duplicateSounds.end();
-		--it;
 	}
-#ifndef USE_SDL3
-	result->SetFinishCallback([it]([[maybe_unused]] Aulib::Stream &stream) {
-		const std::lock_guard<SdlMutex> lock(*duplicateSoundsMutex);
-		duplicateSounds.erase(it);
-	});
-#endif
 	return result;
 }
 
@@ -203,6 +194,14 @@ void ClearDuplicateSounds()
 		drain = std::move(duplicateSounds);
 		duplicateSounds.clear();
 	}
+}
+
+void CleanFinishedDuplicateSounds()
+{
+	const std::lock_guard<SdlMutex> lock(*duplicateSoundsMutex);
+	duplicateSounds.remove_if([](const std::unique_ptr<SoundSample> &sound) {
+		return !sound->IsPlaying();
+	});
 }
 
 void snd_play_snd(TSnd *pSnd, int lVolume, int lPan, int userVolume)
