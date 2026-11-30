@@ -55,8 +55,14 @@ TMenuItem sgSingleMenu[] = {
 	{ GMENU_ENABLED, N_("Options"),           &GamemenuOptions    },
 	{ GMENU_ENABLED, N_("Save Game"),         &gamemenu_save_game },
 	{ GMENU_ENABLED, N_("Load Game"),         &gamemenu_load_game },
+#ifdef __wii__
+	// Keep a single in-game exit entry that returns to the title menu.
+	// "Exit Diablo" on the title screen (NOEXIT stays off) still quits to HBC.
+	{ GMENU_ENABLED, N_("Exit to Main Menu"), &gamemenu_quit_game },
+#else
 	{ GMENU_ENABLED, N_("Exit to Main Menu"), &GamemenuNewGame    },
 	{ GMENU_ENABLED, N_("Quit Game"),         &gamemenu_quit_game },
+#endif
 	{ GMENU_ENABLED, nullptr,                 nullptr             },
 	// clang-format on
 };
@@ -65,8 +71,12 @@ TMenuItem sgMultiMenu[] = {
 	// clang-format off
 	// dwFlags,      pszStr,                  fnMenu
 	{ GMENU_ENABLED, N_("Options"),           &GamemenuOptions    },
+#ifdef __wii__
+	{ GMENU_ENABLED, N_("Exit to Main Menu"), &gamemenu_quit_game },
+#else
 	{ GMENU_ENABLED, N_("Exit to Main Menu"), &GamemenuNewGame    },
 	{ GMENU_ENABLED, N_("Quit Game"),         &gamemenu_quit_game },
+#endif
 	{ GMENU_ENABLED, nullptr,                 nullptr             },
 	// clang-format on
 };
@@ -285,7 +295,10 @@ void gamemenu_exit_game(bool bActivate)
 void gamemenu_quit_game(bool bActivate)
 {
 	GamemenuNewGame(bActivate);
-#ifndef NOEXIT
+#if defined(__wii__)
+	// NOEXIT stays off so the title menu keeps "Exit Diablo" (process exit / HBC).
+	ReturnToMainMenu = true;
+#elif !defined(NOEXIT)
 	gbRunGameResult = false;
 #else
 	ReturnToMainMenu = true;
