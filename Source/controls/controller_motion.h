@@ -34,6 +34,11 @@ void ProcessControllerMotion(const SDL_Event &event);
 // Indicates whether the event represents movement of an analog thumbstick.
 bool IsControllerMotion(const SDL_Event &event);
 
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+// Reads the raw GameCube sticks and zeroes the left stick inside the deadzone.
+void PollWiiGameCubeSticks();
+#endif
+
 // Returns direction of the left thumb stick or DPad (if allow_dpad = true).
 AxisDirection GetLeftStickOrDpadDirection(bool usePadmapper);
 

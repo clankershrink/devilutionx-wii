@@ -2,6 +2,12 @@
 
 #include <cmath>
 #include <cstdint>
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+#include <cstdlib>
+#include <cstring>
+
+#include <ogc/pad.h>
+#endif
 
 #ifdef USE_SDL3
 #include <SDL3/SDL_events.h>
@@ -150,6 +156,68 @@ void ScaleJoysticks()
 
 } // namespace
 
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+namespace {
+
+bool IsGameCubePadAttached()
+{
+	// The SDL2 ogc joystick driver names GameCube pads "Gamecube N".
+	const int numJoysticks = SDL_NumJoysticks();
+	for (int i = 0; i < numJoysticks; i++) {
+		const char *name = SDL_JoystickNameForIndex(i);
+		if (name != nullptr && std::strncmp(name, "Gamecube", 8) == 0)
+			return true;
+	}
+	return false;
+}
+
+} // namespace
+
+void PollWiiGameCubeSticks()
+{
+	// SDL2 only reports axis changes as events, so a lost "back to centre"
+	// event can leave the character walking. Read the raw GameCube stick
+	// every frame instead. SDL already calls PAD_ScanPads() inside
+	// SDL_JoystickUpdate(), so this only reads the cached values and does
+	// not scan the pads a second time.
+	if (!IsGameCubePadAttached())
+		return;
+
+	// Use the pad with the largest deflection, like the old SDL1 fork did.
+	int bestX = 0;
+	int bestY = 0;
+	int bestMagnitude = -1;
+	for (int chan = PAD_CHAN0; chan < PAD_CHANMAX; chan++) {
+		const int x = PAD_StickX(chan);
+		const int y = PAD_StickY(chan);
+		const int magnitude = (x * x) + (y * y);
+		if (magnitude > bestMagnitude) {
+			bestMagnitude = magnitude;
+			bestX = x;
+			bestY = y;
+		}
+	}
+
+	// 28 of 127 matches the 0.22 deadzone used on Wii.
+	constexpr int RawDeadzone = 28;
+	if (std::abs(bestX) < RawDeadzone && std::abs(bestY) < RawDeadzone) {
+		leftStickXUnscaled = 0;
+		leftStickYUnscaled = 0;
+		leftStickX = 0;
+		leftStickY = 0;
+		leftStickNeedsScaling = false;
+		return;
+	}
+
+	// Same scale as the SDL2 ogc driver (raw << 8). PAD Y is positive up,
+	// which already matches DevilutionX's inverted SDL Y axis.
+	leftStickXUnscaled = static_cast<float>(bestX * 256);
+	leftStickYUnscaled = static_cast<float>(bestY * 256);
+	leftStickNeedsScaling = true;
+	ScaleJoysticks();
+}
+#endif
+
 bool IsControllerMotion(const SDL_Event &event)
 {
 #ifndef USE_SDL1
@@ -244,6 +312,9 @@ AxisDirection GetAnalogStickDirection(float stickX, float stickY)
 
 AxisDirection GetLeftStickOrDpadDirection(bool usePadmapper)
 {
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+	PollWiiGameCubeSticks();
+#endif
 	AxisDirection result = GetAnalogStickDirection(leftStickX, leftStickY);
 
 	bool isUpPressed = false;

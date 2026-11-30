@@ -39,6 +39,7 @@
 #endif
 #include "DiabloUI/diabloui.h"
 #include "controls/control_mode.hpp"
+#include "controls/controller_motion.h"
 #include "controls/keymapper.hpp"
 #include "controls/plrctrls.h"
 #include "controls/remap_keyboard.h"
@@ -943,6 +944,9 @@ void RunGameLoop(interface_mode uMsg)
 		}
 		if (!gbRunGame)
 			break;
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+		PollWiiGameCubeSticks();
+#endif
 
 		bool drawGame = true;
 		bool processInput = true;
