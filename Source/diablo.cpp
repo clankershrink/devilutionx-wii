@@ -2354,6 +2354,34 @@ void InitPadmapActions()
 	    },
 	    nullptr,
 	    [] { return DoomFlag || SpellSelectFlag || invflag || SpellbookFlag || QuestLogIsOpen || CharFlag; });
+#ifdef __wii__
+	// GameCube: left stick walks. D-pad is reserved for 1-click panels
+	// (see Character/Inventory/Speedbook/Automap below).
+	options.Padmapper.AddAction(
+	    "MoveUp",
+	    N_("Move up"),
+	    N_("Moves the player character up."),
+	    ControllerButton_NONE,
+	    [] {});
+	options.Padmapper.AddAction(
+	    "MoveDown",
+	    N_("Move down"),
+	    N_("Moves the player character down."),
+	    ControllerButton_NONE,
+	    [] {});
+	options.Padmapper.AddAction(
+	    "MoveLeft",
+	    N_("Move left"),
+	    N_("Moves the player character left."),
+	    ControllerButton_NONE,
+	    [] {});
+	options.Padmapper.AddAction(
+	    "MoveRight",
+	    N_("Move right"),
+	    N_("Moves the player character right."),
+	    ControllerButton_NONE,
+	    [] {});
+#else
 	options.Padmapper.AddAction(
 	    "MoveUp",
 	    N_("Move up"),
@@ -2378,6 +2406,7 @@ void InitPadmapActions()
 	    N_("Moves the player character right."),
 	    ControllerButton_BUTTON_DPAD_RIGHT,
 	    [] {});
+#endif
 	options.Padmapper.AddAction(
 	    "StandGround",
 	    N_("Stand ground"),
@@ -2408,6 +2437,71 @@ void InitPadmapActions()
 	    [] { UseBeltItem(BeltItemType::Mana); },
 	    nullptr,
 	    CanPlayerTakeAction);
+#ifdef __wii__
+	// 1-click panels on D-pad when no other panel is open (old Wii fork layout).
+	auto canUseDpadPanelShortcut = [] {
+		return CanPlayerTakeAction() && !InGameMenu() && !invflag && !CharFlag && !SpellSelectFlag
+		    && !SpellbookFlag && !QuestLogIsOpen && !IsStashOpen && ActiveStore == TalkID::None;
+	};
+	options.Padmapper.AddAction(
+	    "Character",
+	    N_("Character"),
+	    N_("Open Character screen."),
+	    ControllerButton_BUTTON_DPAD_LEFT,
+	    [] {
+		    ProcessGameAction(GameAction { GameActionType_TOGGLE_CHARACTER_INFO });
+	    },
+	    nullptr,
+	    canUseDpadPanelShortcut);
+	options.Padmapper.AddAction(
+	    "Inventory",
+	    N_("Inventory"),
+	    N_("Open Inventory screen."),
+	    ControllerButton_BUTTON_DPAD_RIGHT,
+	    [] {
+		    ProcessGameAction(GameAction { GameActionType_TOGGLE_INVENTORY });
+	    },
+	    nullptr,
+	    canUseDpadPanelShortcut);
+	options.Padmapper.AddAction(
+	    "QuestLog",
+	    N_("Quest log"),
+	    N_("Open Quest log."),
+	    ControllerButton_NONE,
+	    [] {
+		    ProcessGameAction(GameAction { GameActionType_TOGGLE_QUEST_LOG });
+	    },
+	    nullptr,
+	    []() { return CanPlayerTakeAction() && !InGameMenu(); });
+	options.Padmapper.AddAction(
+	    "SpellBook",
+	    N_("Spellbook"),
+	    N_("Open Spellbook."),
+	    ControllerButton_NONE,
+	    [] {
+		    ProcessGameAction(GameAction { GameActionType_TOGGLE_SPELL_BOOK });
+	    },
+	    nullptr,
+	    []() { return CanPlayerTakeAction() && !InGameMenu(); });
+	options.Padmapper.AddAction(
+	    "DisplaySpells",
+	    N_("Speedbook"),
+	    N_("Open Speedbook."),
+	    ControllerButton_BUTTON_DPAD_DOWN,
+	    [] {
+		    ProcessGameAction(GameAction { GameActionType_TOGGLE_QUICK_SPELL_MENU });
+	    },
+	    nullptr,
+	    canUseDpadPanelShortcut);
+	options.Padmapper.AddAction(
+	    "ToggleAutomap",
+	    N_("Toggle automap"),
+	    N_("Toggles if automap is displayed."),
+	    ControllerButton_BUTTON_DPAD_UP,
+	    DoAutoMap,
+	    nullptr,
+	    canUseDpadPanelShortcut);
+#else
 	options.Padmapper.AddAction(
 	    "Character",
 	    N_("Character"),
@@ -2464,6 +2558,7 @@ void InitPadmapActions()
 	    N_("Toggles if automap is displayed."),
 	    ControllerButton_BUTTON_LEFTSTICK,
 	    DoAutoMap);
+#endif
 	options.Padmapper.AddAction(
 	    "AutomapMoveUp",
 	    N_("Automap Move Up"),
@@ -2488,6 +2583,13 @@ void InitPadmapActions()
 	    N_("Moves the automap right when active."),
 	    ControllerButton_NONE,
 	    [] {});
+#ifdef __wii__
+	// C-Stick moves the cursor; leave Z+D-pad free for panels/loot.
+	options.Padmapper.AddAction("MouseUp", N_("Move mouse up"), N_("Simulates upward mouse movement."), ControllerButton_NONE, [] {});
+	options.Padmapper.AddAction("MouseDown", N_("Move mouse down"), N_("Simulates downward mouse movement."), ControllerButton_NONE, [] {});
+	options.Padmapper.AddAction("MouseLeft", N_("Move mouse left"), N_("Simulates leftward mouse movement."), ControllerButton_NONE, [] {});
+	options.Padmapper.AddAction("MouseRight", N_("Move mouse right"), N_("Simulates rightward mouse movement."), ControllerButton_NONE, [] {});
+#else
 	options.Padmapper.AddAction(
 	    "MouseUp",
 	    N_("Move mouse up"),
@@ -2512,6 +2614,7 @@ void InitPadmapActions()
 	    N_("Simulates rightward mouse movement."),
 	    { ControllerButton_BUTTON_BACK, ControllerButton_BUTTON_DPAD_RIGHT },
 	    [] {});
+#endif
 	auto leftMouseDown = [] {
 		const ControllerButtonCombo standGroundCombo = GetOptions().Padmapper.ButtonComboForAction("StandGround");
 		const bool standGround = StandToggle || IsControllerButtonComboPressed(standGroundCombo);
@@ -2575,7 +2678,11 @@ void InitPadmapActions()
 	    "PadMenuNavigator",
 	    N_("Gamepad menu navigator"),
 	    N_("Hold to access gamepad menu navigation."),
+#ifdef __wii__
+	    ControllerButton_NONE,
+#else
 	    ControllerButton_BUTTON_START,
+#endif
 	    [] { PadMenuNavigatorActive = true; },
 	    [] { PadMenuNavigatorActive = false; });
 	auto toggleGameMenu = [] {
@@ -2587,6 +2694,21 @@ void InitPadmapActions()
 		if (!inMenu)
 			gamemenu_on();
 	};
+#ifdef __wii__
+	// Start alone opens the game menu (no Select+Start chord).
+	options.Padmapper.AddAction(
+	    "ToggleGameMenu1",
+	    N_("Toggle game menu"),
+	    N_("Opens the game menu."),
+	    ControllerButton_BUTTON_START,
+	    toggleGameMenu);
+	options.Padmapper.AddAction(
+	    "ToggleGameMenu2",
+	    N_("Toggle game menu"),
+	    N_("Opens the game menu."),
+	    ControllerButton_NONE,
+	    toggleGameMenu);
+#else
 	options.Padmapper.AddAction(
 	    "ToggleGameMenu1",
 	    N_("Toggle game menu"),
@@ -2605,6 +2727,7 @@ void InitPadmapActions()
 	        ControllerButton_BUTTON_BACK,
 	    },
 	    toggleGameMenu);
+#endif
 	options.Padmapper.AddAction(
 	    "QuickSave",
 	    N_("Quick save"),
