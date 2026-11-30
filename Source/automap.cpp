@@ -1426,7 +1426,12 @@ void DrawAutomapPlr(const Surface &out, const Displacement &myPlayerOffset, cons
  */
 void DrawAutomapText(const Surface &out)
 {
+#ifdef __wii__
+	// Same overscan inset as the FPS counter, so the lines below it stay aligned.
+	Point linePosition { 8 + 28, 8 + 22 };
+#else
 	Point linePosition { 8, 8 };
+#endif
 
 	auto advanceLine = [&](int numLines = 1) {
 		linePosition.y += 15 * numLines;

@@ -1499,7 +1499,12 @@ void DrawFPS(const Surface &out)
 		    : BufCopy(buf, fps / FpsPow10, ".", fps % FpsPow10, " FPS");
 		formatted = { buf, static_cast<std::string_view::size_type>(end - buf) };
 	};
+#ifdef __wii__
+	// Inset from the corner so CRT TV overscan does not hide the counter.
+	DrawString(out, formatted, Point { 8 + 28, 8 + 22 }, { .flags = UiFlags::ColorRed });
+#else
 	DrawString(out, formatted, Point { 8, 8 }, { .flags = UiFlags::ColorRed });
+#endif
 }
 
 /**
