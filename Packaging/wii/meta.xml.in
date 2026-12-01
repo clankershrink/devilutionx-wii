@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <app version="1">
-  <name>DevilutionX</name>
-  <coder>Diasurgical</coder>
-  <version>@PLAYER_VERSION_FULL@</version>
+  <name>DevilutionX Wii — CLANKERSHRINK build</name>
+  <coder>diasurgical + CLANKERSHRINK (Adam, Nika)</coder>
+  <version>@VERSION_PREFIX@</version>
   <release_date>@WII_DATE@</release_date>
-  <short_description>Diablo 1 port</short_description>
-  <long_description>DevilutionX is a port of Diablo and Hellfire that strives to make it simple to run the game while providing engine improvements, bugfixes, and some optional quality of life features.</long_description>
+  <short_description>Diablo &amp; Hellfire for Wii, GameCube pad fixes</short_description>
+  <long_description>DevilutionX by diasurgical, a port of Diablo and Hellfire, with Wii / GameCube port fixes by CLANKERSHRINK: in-game Exit to Main Menu, GameCube A/B/X/Y in the classic Wii layout, raw GameCube stick polling with one radial deadzone and a diagonal latch, CRT zoom by default, FPS counter and automap text inset for overscan, packed MPQs. Needs your own DIABDAT.MPQ (and hellfire*.mpq for Hellfire) in this folder. Unofficial build, not affiliated with Blizzard or diasurgical. Licensed under the Sustainable Use License (see README-WII.md).</long_description>
 </app>
