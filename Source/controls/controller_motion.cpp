@@ -3,7 +3,6 @@
 #include <cmath>
 #include <cstdint>
 #if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
-#include <cstdlib>
 #include <cstring>
 
 #include <ogc/pad.h>
@@ -198,19 +197,10 @@ void PollWiiGameCubeSticks()
 		}
 	}
 
-	// 28 of 127 matches the 0.22 deadzone used on Wii.
-	constexpr int RawDeadzone = 28;
-	if (std::abs(bestX) < RawDeadzone && std::abs(bestY) < RawDeadzone) {
-		leftStickXUnscaled = 0;
-		leftStickYUnscaled = 0;
-		leftStickX = 0;
-		leftStickY = 0;
-		leftStickNeedsScaling = false;
-		return;
-	}
-
 	// Same scale as the SDL2 ogc driver (raw << 8). PAD Y is positive up,
 	// which already matches DevilutionX's inverted SDL Y axis.
+	// ScaleJoysticks applies the single radial deadzone from diablo.ini
+	// (0.22 by default on Wii) and zeroes a centred stick every frame.
 	leftStickXUnscaled = static_cast<float>(bestX * 256);
 	leftStickYUnscaled = static_cast<float>(bestY * 256);
 	leftStickNeedsScaling = true;
