@@ -27,6 +27,10 @@
 
 #include "diablo.h"
 
+#if defined(__wii__) || defined(__WII__)
+#include "utils/paths.h"
+#endif
+
 #if !defined(__APPLE__)
 extern "C" const char *__asan_default_options() // NOLINT(bugprone-reserved-identifier, readability-identifier-naming)
 {
@@ -36,6 +40,9 @@ extern "C" const char *__asan_default_options() // NOLINT(bugprone-reserved-iden
 
 extern "C" int main(int argc, char **argv)
 {
+#if defined(__wii__) || defined(__WII__)
+	devilution::paths::InitWiiPathsFromArgv(argc, argv);
+#endif
 #ifdef __SWITCH__
 	switch_romfs_init();
 	switch_enable_network();

@@ -204,6 +204,33 @@ void SetAssetsPath(const std::string &path)
 	AddTrailingSlash(*assetsPath);
 }
 
+#if defined(__wii__) || defined(__WII__)
+namespace {
+
+// Homebrew Channel sets argv[0] to the DOL path, e.g.
+// "sd:/apps/devilutionx-clankershrink/boot.dol". Dolphin's -e launch leaves
+// argc at 0 and argv or argv[0] null or garbage.
+bool WiiArgvProvidesDevicePath(int argc, char **argv)
+{
+	if (argc < 1 || argv == nullptr || argv[0] == nullptr)
+		return false;
+	const std::string_view arg0 { argv[0] };
+	return arg0.starts_with("sd:/") || arg0.starts_with("usb:/");
+}
+
+} // namespace
+
+void InitWiiPathsFromArgv(int argc, char **argv)
+{
+	if (WiiArgvProvidesDevicePath(argc, argv))
+		return;
+
+	constexpr std::string_view fallback = "sd:/apps/devilutionx-clankershrink/";
+	SetBasePath(std::string(fallback));
+	SetAssetsPath(std::string(fallback) + "assets");
+}
+#endif
+
 } // namespace paths
 
 } // namespace devilution
