@@ -2,6 +2,9 @@
 
 #include <cstddef>
 #include <vector>
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+#include <cstring>
+#endif
 
 #ifdef USE_SDL3
 #include <SDL3/SDL_error.h>
@@ -32,6 +35,25 @@ void GameController::UnlockTriggerState()
 
 ControllerButton GameController::ToControllerButton(const SDL_Event &event)
 {
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+	// The SDL2 ogc driver maps GameCube A/B/X/Y to south/west/east/north
+	// (A, X, B, Y), while our Wii padmapper defaults and the menus expect the
+	// old SDL1 fork table: GameCube A = B (primary action, menu select),
+	// GameCube B = A (cancel, menu back), X = X, Y = Y.
+	if (gamecube_face_remap_
+	    && (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || event.type == SDL_EVENT_GAMEPAD_BUTTON_UP)) {
+		switch (SDLC_EventGamepadButton(event).button) {
+		case SDL_GAMEPAD_BUTTON_SOUTH: // GameCube A
+			return ControllerButton_BUTTON_B;
+		case SDL_GAMEPAD_BUTTON_WEST: // GameCube B
+			return ControllerButton_BUTTON_A;
+		case SDL_GAMEPAD_BUTTON_EAST: // GameCube X
+			return ControllerButton_BUTTON_X;
+		default:
+			break;
+		}
+	}
+#endif
 	switch (event.type) {
 	case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
 		const SDL_GamepadAxisEvent &axis = SDLC_EventGamepadAxis(event);
@@ -143,7 +165,25 @@ bool GameController::IsPressed(ControllerButton button) const
 	if (button == ControllerButton_AXIS_TRIGGERRIGHT)
 		return trigger_right_is_down_;
 
-	const SDL_GamepadButton gcButton = ToSdlGameControllerButton(button);
+	SDL_GamepadButton gcButton = ToSdlGameControllerButton(button);
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+	if (gamecube_face_remap_) {
+		// Inverse of the remap in ToControllerButton.
+		switch (button) {
+		case ControllerButton_BUTTON_B:
+			gcButton = SDL_GAMEPAD_BUTTON_SOUTH; // GameCube A
+			break;
+		case ControllerButton_BUTTON_A:
+			gcButton = SDL_GAMEPAD_BUTTON_WEST; // GameCube B
+			break;
+		case ControllerButton_BUTTON_X:
+			gcButton = SDL_GAMEPAD_BUTTON_EAST; // GameCube X
+			break;
+		default:
+			break;
+		}
+	}
+#endif
 	return SDL_GamepadHasButton(sdl_game_controller_, gcButton) && SDL_GetGamepadButton(sdl_game_controller_, gcButton);
 }
 
@@ -202,6 +242,15 @@ void GameController::Add(int joystickIndex)
 	result.instance_id_ = SDL_JoystickInstanceID(sdlJoystick);
 	const SDL_JoystickGUID guid = SDL_JoystickGetGUID(sdlJoystick);
 	const SDLUniquePtr<char> mapping { SDL_GameControllerMappingForGUID(guid) };
+#endif
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+	{
+		// The SDL2 ogc joystick driver names GameCube pads "Gamecube N".
+		const char *joystickName = SDL_JoystickName(sdlJoystick);
+		result.gamecube_face_remap_ = joystickName != nullptr && std::strncmp(joystickName, "Gamecube", 8) == 0;
+		if (result.gamecube_face_remap_)
+			Log("GameCube pad: using the Wii fork face button layout");
+	}
 #endif
 	controllers_.push_back(result);
 

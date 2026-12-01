@@ -59,6 +59,10 @@ private:
 	ControllerButton trigger_right_state_ = ControllerButton_NONE;
 	bool trigger_left_is_down_ = false;
 	bool trigger_right_is_down_ = false;
+#if defined(__wii__) && !defined(USE_SDL1) && !defined(USE_SDL3)
+	// GameCube pad: put the face buttons where the old SDL1 Wii fork had them.
+	bool gamecube_face_remap_ = false;
+#endif
 };
 
 } // namespace devilution
