@@ -141,8 +141,6 @@ file. `mods/hf.mpq` is only built when `smpq` is installed.
 
 ## Credits
 
-**English**
-
 - **Adam** (CLANKERSHRINK) — project direction; all real-hardware testing on a
   Nintendo Wii with a Grundig CRT TV; the decisions to ship packed MPQs and
   RGB888; the bug reports behind the stick drift, overscan and button layout
@@ -162,26 +160,6 @@ file. `mods/hf.mpq` is only built when `smpq` is installed.
   A/B/X/Y remap, builds, packaging and documentation.
 
 Commits carry `Assisted-by:` trailers for the AI assistants involved.
-
-**Polski**
-
-- **Adam** (CLANKERSHRINK) — kierunek projektu; wszystkie testy na prawdziwym
-  Wii z telewizorem CRT Grundig; decyzje o spakowanych MPQ i RGB888;
-  zgłoszenia, z których wyszły poprawki gałki, overscanu i układu przycisków.
-- **Argon** (Gemini, AI Studio) — surowy odczyt gałki GameCube co klatkę,
-  odsunięcie licznika FPS i tekstu automapy od overscanu, zatrzask przekątnych
-  65 ms i dawny stożek 18–72°, układ przycisków GameCube, nadzór nad zoomem CRT
-  i domyślnym układem pada.
-- **Flash** (Gemini 3.8 Flash subagent) — pierwotna obsługa pada na Wii pod
-  SDL1 (układ przycisków GameCube i domyślny padmapper), poprawka dźwięku
-  w głównym wątku, zoom CRT i pierwsza implementacja zatrzasku przekątnych.
-- **Neon** (Antigravity) — wyłączenie `NOEXIT` (wyjście do Homebrew Channel),
-  zoom CRT, wartość martwej strefy 0,22 i pierwsza próba `PollAxes` pod SDL1.
-- **Nika** (Grok Bot) — przeniesienie poprawek na oficjalny DevilutionX
-  (SDL2), wyjście do menu głównego w grze, jedna okrągła martwa strefa,
-  przemapowanie A/B/X/Y pada GameCube pod SDL2, buildy, paczki i dokumentacja.
-
-Commity mają trailery `Assisted-by:` dla asystentów AI, którzy brali udział.
 
 ## License
 
