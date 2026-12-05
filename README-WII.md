@@ -10,7 +10,7 @@ by diasurgical. It is based on upstream `master` at commit
 below. It is an unofficial build by CLANKERSHRINK (Adam, Nika) and is not
 endorsed by diasurgical or by Blizzard Entertainment.
 
-Version: `1.6.0-wii-clankershrink-v07`
+Version: `1.6.0-wii-clankershrink-v08`
 
 ## What we changed for the Wii
 
@@ -35,6 +35,11 @@ Version: `1.6.0-wii-clankershrink-v07`
   `hellfire*.mpq` directly instead of thousands of unpacked files (much faster
   from SD). Default pad layout: stick walks, D-pad opens panels, C-stick moves
   the cursor, Start opens the game menu.
+- **No GPU upscaling by default (v08).** *Upscale* is off and *Scaling Quality*
+  is *Nearest Pixel* by default on the Wii, which keeps the game near 30 FPS on
+  a CRT. *Upscale* and *Integer Scaling* are hidden in the Wii menu, and both
+  are forced off when `diablo.ini` is loaded, so a `diablo.ini` saved by an
+  earlier build with `Upscale=1` no longer slows the game down.
 - **Audio fix.** Finished duplicate sounds are cleaned up on the main thread
   instead of in the audio callback, which could deadlock on the Wii.
 
