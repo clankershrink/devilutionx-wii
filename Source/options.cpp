@@ -240,6 +240,20 @@ void LoadOptions()
 		}
 	}
 
+#ifdef __wii__
+	// Upscale and Integer Scaling are hidden in the Wii menu, but diablo.ini
+	// stores every option, so an INI written by an earlier build can still
+	// carry Upscale=1 (GPU upscaling, ~23 FPS on a CRT) or Integer Scaling=1.
+	// The defaults only apply to a fresh INI, so force both off after loading.
+	// Both are saved back on the next SaveOptions(), which repairs the INI.
+#ifndef USE_SDL1
+	if (*options.Graphics.upscale)
+		options.Graphics.upscale.SetValue(false);
+	if (*options.Graphics.integerScaling)
+		options.Graphics.integerScaling.SetValue(false);
+#endif
+#endif
+
 	ini->getUtf8Buf("Hellfire", "SItem", options.Hellfire.szItem, sizeof(options.Hellfire.szItem));
 	ini->getUtf8Buf("Network", "Bind Address", "0.0.0.0", options.Network.szBindAddress, sizeof(options.Network.szBindAddress));
 	ini->getUtf8Buf("Network", "Previous Game ID", options.Network.szPreviousZTGame, sizeof(options.Network.szPreviousZTGame));
