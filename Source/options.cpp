@@ -793,14 +793,16 @@ GraphicsOptions::GraphicsOptions()
 #endif
 #ifndef USE_SDL1
     , upscale("Upscale", OptionEntryFlags::Invisible | OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Upscale"), N_("Enables image scaling from the game resolution to your monitor resolution. Prevents changing the monitor resolution and allows window resizing."),
-#if defined(NXDK) || defined(__DJGPP__)
+#if defined(NXDK) || defined(__DJGPP__) || defined(__wii__)
           false
 #else
           true
 #endif
           )
     , scaleQuality("Scaling Quality", OptionEntryFlags::None, N_("Scaling Quality"), N_("Enables optional filters to the output image when upscaling."),
-#ifdef PSP
+#ifdef __wii__
+          ScalingQuality::NearestPixel,
+#elif defined(PSP)
           ScalingQuality::BilinearFiltering,
 #else
           ScalingQuality::AnisotropicFiltering,
@@ -810,7 +812,13 @@ GraphicsOptions::GraphicsOptions()
               { ScalingQuality::BilinearFiltering, N_("Bilinear") },
               { ScalingQuality::AnisotropicFiltering, N_("Anisotropic") },
           })
-    , integerScaling("Integer Scaling", OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI, N_("Integer Scaling"), N_("Scales the image using whole number pixel ratio."), false)
+    , integerScaling("Integer Scaling",
+          OptionEntryFlags::CantChangeInGame | OptionEntryFlags::RecreateUI
+#ifdef __wii__
+              | OptionEntryFlags::Invisible
+#endif
+          ,
+          N_("Integer Scaling"), N_("Scales the image using whole number pixel ratio."), false)
 #endif
     , frameRateControl("Frame Rate Control",
           OptionEntryFlags::RecreateUI
