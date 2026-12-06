@@ -29,6 +29,10 @@
 #include "qol/floatingnumbers.h"
 #include "utils/language.h"
 
+#ifdef __wii__
+#include "engine/render/scrollrt.h"
+#endif
+
 #ifndef USE_SDL1
 #include "controls/touch/renderers.h"
 #endif
@@ -47,6 +51,19 @@ void GamemenuMusicVolume(bool bActivate);
 void GamemenuSoundVolume(bool bActivate);
 void GamemenuBrightness(bool bActivate);
 void GamemenuSpeed(bool bActivate);
+#ifdef __wii__
+void GamemenuQuickSettings(bool bActivate);
+void GamemenuQuickSettingsPage2(bool bActivate);
+void GamemenuQuickSettingsPrevious(bool bActivate);
+void GamemenuQuickRunInTown(bool bActivate);
+void GamemenuQuickAutoGold(bool bActivate);
+void GamemenuQuickItemLabels(bool bActivate);
+void GamemenuQuickEnemyHealthBar(bool bActivate);
+void GamemenuQuickExperienceBar(bool bActivate);
+void GamemenuQuickHealthValues(bool bActivate);
+void GamemenuQuickManaValues(bool bActivate);
+void GamemenuQuickZoom(bool bActivate);
+#endif
 
 /** Contains the game menu items of the single player menu. */
 TMenuItem sgSingleMenu[] = {
@@ -56,6 +73,8 @@ TMenuItem sgSingleMenu[] = {
 	{ GMENU_ENABLED, N_("Save Game"),         &gamemenu_save_game },
 	{ GMENU_ENABLED, N_("Load Game"),         &gamemenu_load_game },
 #ifdef __wii__
+	// Indices 0..2 above are used by GamemenuUpdateSingle(); keep Quick Settings after them.
+	{ GMENU_ENABLED, N_("Quick Settings"),    &GamemenuQuickSettings },
 	// Keep a single in-game exit entry that returns to the title menu.
 	// "Exit Diablo" on the title screen (NOEXIT stays off) still quits to HBC.
 	{ GMENU_ENABLED, N_("Exit to Main Menu"), &gamemenu_quit_game },
@@ -72,6 +91,7 @@ TMenuItem sgMultiMenu[] = {
 	// dwFlags,      pszStr,                  fnMenu
 	{ GMENU_ENABLED, N_("Options"),           &GamemenuOptions    },
 #ifdef __wii__
+	{ GMENU_ENABLED, N_("Quick Settings"),    &GamemenuQuickSettings },
 	{ GMENU_ENABLED, N_("Exit to Main Menu"), &gamemenu_quit_game },
 #else
 	{ GMENU_ENABLED, N_("Exit to Main Menu"), &GamemenuNewGame    },
@@ -91,6 +111,35 @@ TMenuItem sgOptionsMenu[] = {
 	{ GMENU_ENABLED               , nullptr,             nullptr               },
 	// clang-format on
 };
+#ifdef __wii__
+/**
+ * Quick Settings, page 1. At most five lines fit above the main panel at 640x480.
+ * The labels and the enabled state are refreshed every frame by GamemenuUpdateQuickSettings().
+ */
+TMenuItem sgQuickSettingsMenu1[] = {
+	// clang-format off
+	// dwFlags,      pszStr,                    fnMenu
+	{ GMENU_ENABLED, N_("Run in Town: Off"),    &GamemenuQuickRunInTown        },
+	{ GMENU_ENABLED, N_("Gold Pickup: Off"),    &GamemenuQuickAutoGold         },
+	{ GMENU_ENABLED, N_("Item Labels: Off"),    &GamemenuQuickItemLabels       },
+	{ GMENU_ENABLED, N_("Enemy HP Bar: Off"), &GamemenuQuickEnemyHealthBar },
+	{ GMENU_ENABLED, N_("More Settings"),       &GamemenuQuickSettingsPage2    },
+	{ GMENU_ENABLED, nullptr,                   nullptr                        },
+	// clang-format on
+};
+/** Quick Settings, page 2. */
+TMenuItem sgQuickSettingsMenu2[] = {
+	// clang-format off
+	// dwFlags,      pszStr,                    fnMenu
+	{ GMENU_ENABLED, N_("Experience Bar: Off"), &GamemenuQuickExperienceBar    },
+	{ GMENU_ENABLED, N_("Health Values: Off"),  &GamemenuQuickHealthValues     },
+	{ GMENU_ENABLED, N_("Mana Values: Off"),    &GamemenuQuickManaValues       },
+	{ GMENU_ENABLED, N_("Zoom: Off"),           &GamemenuQuickZoom             },
+	{ GMENU_ENABLED, N_("Previous Menu"),       &GamemenuQuickSettingsPrevious },
+	{ GMENU_ENABLED, nullptr,                   nullptr                        },
+	// clang-format on
+};
+#endif
 /** Specifies the menu names for music enabled and disabled. */
 const char *const MusicToggleNames[] = {
 	N_("Music"),
@@ -284,6 +333,99 @@ void GamemenuSpeed(bool bActivate)
 		SetGameSpeed(gmenu_slider_get(&sgOptionsMenu[3], MinGameSpeed, MaxGameSpeed));
 	}
 }
+
+#ifdef __wii__
+void SetQuickToggleLabel(TMenuItem &item, bool value, const char *on, const char *off)
+{
+	item.pszStr = value ? on : off;
+}
+
+void GamemenuUpdateQuickSettings1()
+{
+	const GameplayOptions &gameplay = GetOptions().Gameplay;
+	SetQuickToggleLabel(sgQuickSettingsMenu1[0], *gameplay.runInTown, N_("Run in Town: On"), N_("Run in Town: Off"));
+	// The option is flagged CantChangeInMultiPlayer: show the current value but grey it out.
+	sgQuickSettingsMenu1[0].setEnabled(!gbIsMultiplayer);
+	SetQuickToggleLabel(sgQuickSettingsMenu1[1], *gameplay.autoGoldPickup, N_("Gold Pickup: On"), N_("Gold Pickup: Off"));
+	SetQuickToggleLabel(sgQuickSettingsMenu1[2], *gameplay.showItemLabels, N_("Item Labels: On"), N_("Item Labels: Off"));
+	SetQuickToggleLabel(sgQuickSettingsMenu1[3], *gameplay.enemyHealthBar, N_("Enemy HP Bar: On"), N_("Enemy HP Bar: Off"));
+}
+
+void GamemenuUpdateQuickSettings2()
+{
+	const Options &options = GetOptions();
+	SetQuickToggleLabel(sgQuickSettingsMenu2[0], *options.Gameplay.experienceBar, N_("Experience Bar: On"), N_("Experience Bar: Off"));
+	SetQuickToggleLabel(sgQuickSettingsMenu2[1], *options.Gameplay.showHealthValues, N_("Health Values: On"), N_("Health Values: Off"));
+	SetQuickToggleLabel(sgQuickSettingsMenu2[2], *options.Gameplay.showManaValues, N_("Mana Values: On"), N_("Mana Values: Off"));
+	SetQuickToggleLabel(sgQuickSettingsMenu2[3], *options.Graphics.zoom, N_("Zoom: On"), N_("Zoom: Off"));
+}
+
+void ToggleQuickOption(OptionEntryBoolean &option)
+{
+	option.SetValue(!*option);
+}
+
+void GamemenuQuickSettings(bool /*bActivate*/)
+{
+	gmenu_set_items(sgQuickSettingsMenu1, GamemenuUpdateQuickSettings1);
+}
+
+void GamemenuQuickSettingsPage2(bool /*bActivate*/)
+{
+	gmenu_set_items(sgQuickSettingsMenu2, GamemenuUpdateQuickSettings2);
+}
+
+void GamemenuQuickSettingsPrevious(bool /*bActivate*/)
+{
+	// Closing the whole game menu saves the options (gmenu_set_items(nullptr)); going back one level does not.
+	if (!demo::IsRunning())
+		SaveOptions();
+	gamemenu_on();
+}
+
+void GamemenuQuickRunInTown(bool /*bActivate*/)
+{
+	if (gbIsMultiplayer)
+		return;
+	ToggleQuickOption(GetOptions().Gameplay.runInTown);
+}
+
+void GamemenuQuickAutoGold(bool /*bActivate*/)
+{
+	ToggleQuickOption(GetOptions().Gameplay.autoGoldPickup);
+}
+
+void GamemenuQuickItemLabels(bool /*bActivate*/)
+{
+	ToggleQuickOption(GetOptions().Gameplay.showItemLabels);
+}
+
+void GamemenuQuickEnemyHealthBar(bool /*bActivate*/)
+{
+	ToggleQuickOption(GetOptions().Gameplay.enemyHealthBar);
+}
+
+void GamemenuQuickExperienceBar(bool /*bActivate*/)
+{
+	ToggleQuickOption(GetOptions().Gameplay.experienceBar);
+}
+
+void GamemenuQuickHealthValues(bool /*bActivate*/)
+{
+	ToggleQuickOption(GetOptions().Gameplay.showHealthValues);
+}
+
+void GamemenuQuickManaValues(bool /*bActivate*/)
+{
+	ToggleQuickOption(GetOptions().Gameplay.showManaValues);
+}
+
+void GamemenuQuickZoom(bool /*bActivate*/)
+{
+	ToggleQuickOption(GetOptions().Graphics.zoom);
+	CalcViewportGeometry();
+}
+#endif
 
 } // namespace
 
