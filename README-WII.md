@@ -10,7 +10,7 @@ by diasurgical. It is based on upstream `master` at commit
 below. It is an unofficial build by CLANKERSHRINK (Adam, Nika) and is not
 endorsed by diasurgical or by Blizzard Entertainment.
 
-Version: `1.6.0-wii-clankershrink-v08`
+Version: `1.6.0-wii-clankershrink-v10-test` (test build, not a release)
 
 ## What we changed for the Wii
 
@@ -27,8 +27,19 @@ Version: `1.6.0-wii-clankershrink-v08`
 - **Raw GameCube stick polling.** The GameCube left stick is read every frame
   (`PAD_StickX/Y`), so a lost "stick back to centre" event can no longer leave
   the hero walking.
-- **CRT zoom by default.** Zoom (the original 640x480 view) is on by default
-  for 4:3 CRT TVs.
+- **Quick Settings (v10).** The in-game menu has a *Quick Settings* entry
+  (two pages) with live switches: Run in Town, Gold Pickup, Item Labels, Enemy
+  HP Bar, Experience Bar, Health Values, Mana Values and Zoom. Changes apply
+  at once and are saved when you leave the menu. Run in Town is greyed out in
+  multiplayer. Zoom is **off** by default; switch it on here if you want the
+  zoomed 4:3 view.
+- **Gameplay defaults on (v10).** On the Wii these default to on: Run in Town,
+  Auto Gold Pickup, Show Item Labels, Enemy Health Bar, Experience Bar, Show
+  health values and Show mana values. **A `diablo.ini` that already exists
+  keeps its stored values**, so the new defaults only show on a fresh install.
+  To get them on an existing card, change them in *Quick Settings* or move
+  `diablo.ini` aside (the game then writes a new one; settings, not saves, are
+  lost).
 - **Overscan inset.** The FPS counter and the automap text are moved away from
   the screen edge so a CRT does not crop them.
 - **Packed MPQs and Wii pad defaults.** The game reads `DIABDAT.MPQ` /
@@ -121,8 +132,9 @@ Saves and `diablo.ini` are stored in the same folder.
 
 - No 16:9 / widescreen mode yet (4:3, 640x480).
 - No network play (built with `NONET`).
-- Settings are only in the title-screen *Settings* menu, not in the in-game
-  menu.
+- The in-game menu only has the *Quick Settings* switches; everything else
+  (stick deadzone, resolution, sound options) is in the title-screen
+  *Settings* menu.
 - If a GameCube controller and a Wii Remote with a Nunchuk or Classic
   Controller are connected at the same time, the GameCube stick overrides the
   other left stick.
