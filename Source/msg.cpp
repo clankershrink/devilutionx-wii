@@ -1036,7 +1036,7 @@ void DeltaLeaveSync(uint8_t bLevel)
 		DMonsterStr &delta = deltaLevel.monster[ma];
 		delta.position = monster.position.tile;
 		delta.menemy = encode_enemy(monster);
-		delta.hitPoints = monster.hitPoints.raw();
+		delta.hitPoints = Swap32LE(monster.hitPoints.raw());
 		delta.mactive = monster.activeForTicks;
 		delta.mWhoHit = monster.whoHit;
 	}
@@ -3320,7 +3320,7 @@ void NetSendCmdDamage(bool bHiPri, const Player &player, uint32_t dwDam, DamageT
 
 	cmd.bCmd = CMD_PLRDAMAGE;
 	cmd.bPlr = player.getId();
-	cmd.dwDam = dwDam;
+	cmd.dwDam = Swap32LE(dwDam);
 	cmd.damageType = damageType;
 	if (bHiPri)
 		NetSendHiPri(MyPlayerId, reinterpret_cast<std::byte *>(&cmd), sizeof(cmd));
@@ -3333,8 +3333,8 @@ void NetSendCmdMonDmg(bool bHiPri, uint16_t wMon, uint32_t dwDam)
 	TCmdMonDamage cmd;
 
 	cmd.bCmd = CMD_MONSTDAMAGE;
-	cmd.wMon = wMon;
-	cmd.dwDam = dwDam;
+	cmd.wMon = Swap16LE(wMon);
+	cmd.dwDam = Swap32LE(dwDam);
 	if (bHiPri)
 		NetSendHiPri(MyPlayerId, reinterpret_cast<std::byte *>(&cmd), sizeof(cmd));
 	else
